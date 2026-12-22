@@ -15,31 +15,36 @@
   "license": "ISC",
   "description": "",
   "dependencies": {
-    "bcryptjs": "^2.4.3",
+    "bcryptjs": "^3.0.3",
     "compression": "^1.8.1",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
     "csrf-csrf": "^4.0.3",
-    "dotenv": "^17.4.2",
-    "ejs": "^6.0.1",
+    "dotenv": "^18.0.10",
+    "ejs": "^7.0.2",
     "express": "^5.2.1",
     "express-rate-limit": "^8.5.2",
     "express-validator": "^7.3.2",
-    "flowbite": "^4.0.2",
-    "helmet": "^8.2.0",
+    "flowbite": "^5.0.0",
+    "helmet": "^9.0.0",
     "jsonwebtoken": "^9.0.3",
     "morgan": "^1.11.0",
     "mysql2": "^3.22.5",
-    "pdfkit": "^0.19.1",
+    "pdfkit": "^0.21.0",
     "pdfkit-table": "^0.2.11",
     "serve-favicon": "^2.5.1",
     "uuid": "^14.0.1",
     "winston": "^3.19.0"
   },
   "devDependencies": {
-    "nodemon": "^3.1.11",
+    "nodemon": "^3.1.14",
     "prettier": "^3.8.1",
     "prettier-plugin-ejs": "^1.0.3",
     "tailwindcss": "^4"
+  },
+  "overrides": {
+    "nodemon": {
+      "minimatch": "^11.0.21"
+    }
   }
 }
