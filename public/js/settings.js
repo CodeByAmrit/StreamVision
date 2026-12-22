@@ -7,6 +7,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const currentPassword = document.getElementById("current_password").value;
       const newPassword = document.getElementById("new_password").value;
       const confirmPassword = document.getElementById("confirm_password").value;
+      const csrfToken = passwordForm.querySelector('input[name="_csrf"]').value;
 
       if (newPassword !== confirmPassword) {
         showNotification("New passwords do not match.", "error");
@@ -17,6 +18,7 @@ document.addEventListener("DOMContentLoaded", () => {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          "X-CSRF-Token": csrfToken,
         },
         body: JSON.stringify({
           currentPassword,

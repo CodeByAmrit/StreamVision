@@ -101,8 +101,8 @@ const addCamera = async (req, res) => {
   }
 };
 
-const renderAddCameraPage = async (req, res) => {
-  const dvrId = req.params.id;
+const renderAddCameraPage = async (req, res, options = {}) => {
+  const dvrId = options.dvrId || req.params.id || req.body?.dvr_id || "";
 
   try {
     const [rows] = await db.execute(
@@ -110,21 +110,24 @@ const renderAddCameraPage = async (req, res) => {
             SELECT d.id, d.dvr_name, l.location_name 
             FROM dvrs d
             JOIN locations l ON d.location_id = l.id
-            WHERE d.id = ?
-        `,
-      [dvrId]
+            ORDER BY d.dvr_name
+        `
     );
 
-    if (rows.length === 0) {
+    if (req.params.id && !rows.some((dvr) => String(dvr.id) === String(req.params.id))) {
       return res.status(404).send("DVR not found");
     }
 
-    const dvr = rows[0];
-
     res.render("add_camera", {
       title: "Add Camera",
-      dvr: dvr,
+      dvrs: rows,
+      selectedDvrId: dvrId,
       user: req.user,
+      errors: options.errors || [],
+      formValues: {
+        camera_name: req.body?.camera_name || "",
+        rtsp_url: req.body?.rtsp_url || "",
+      },
     });
   } catch (error) {
     console.error("Error loading add camera page:", error);

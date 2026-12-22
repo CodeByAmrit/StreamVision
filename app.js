@@ -140,6 +140,7 @@ app.use(
           "https://cloud.umami.is",
           "https://cctvweblink.in",
           "https://ajax.cloudflare.com",
+          "https://static.cloudflareinsights.com",
         ],
         "worker-src": ["'self'", "blob:"],
         "style-src": [
@@ -166,6 +167,7 @@ app.use(
           "https://cdn.jsdelivr.net",
           "https://cloud.umami.is",
           "https://api-gateway.umami.dev",
+          "https://gateway.umami.is",
           "https://cctvweblink.in",
           "https://ajax.cloudflare.com",
         ],
@@ -204,7 +206,7 @@ const { generateCsrfToken, doubleCsrfProtection } = doubleCsrf({
     path: "/",
     secure: process.env.NODE_ENV === "production",
   },
-  getTokenFromRequest: (req) => req.headers["x-csrf-token"] || req.body?._csrf,
+  getCsrfTokenFromRequest: (req) => req.headers["x-csrf-token"] || req.body?._csrf,
 });
 
 // Allow Cloudflare and browsers to cache static assets aggressively (30 days)

@@ -7,22 +7,43 @@ include('./partials/navbar.ejs', {activePage: 'cameras'}) %>
       Add New Camera to DVR
     </h2>
 
+    <% if (errors.length > 0) { %>
+    <div role="alert" class="mb-4 rounded-md border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-800 dark:bg-red-900/20 dark:text-red-200">
+      <p class="font-semibold">Please correct the following:</p>
+      <ul class="mt-1 list-inside list-disc">
+        <% errors.forEach((error) => { %>
+        <li><%= error.msg %></li>
+        <% }); %>
+      </ul>
+    </div>
+    <% } %>
+
     <form action="/camera/add" method="POST" class="space-y-4">
       <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
-      <!-- Hidden DVR ID -->
-      <input type="hidden" name="dvr_id" value="<%= dvr.id %>" />
-
-      <!-- DVR Info -->
+      <!-- DVR Selection -->
       <div>
-        <label class="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">
-          DVR Name
+        <label
+          for="dvr_id"
+          class="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300"
+        >
+          DVR
         </label>
-        <input
-          type="text"
-          value="<%= dvr.dvr_name %>"
-          disabled
-          class="w-full px-3 py-2 text-sm bg-gray-100 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md cursor-not-allowed text-gray-600 dark:text-gray-400"
-        />
+        <select
+          id="dvr_id"
+          name="dvr_id"
+          required
+          class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+        >
+          <option value="">Select a DVR</option>
+          <% dvrs.forEach((dvr) => { %>
+          <option
+            value="<%= dvr.id %>"
+            <%= String(selectedDvrId) === String(dvr.id) ? "selected" : "" %>
+          >
+            <%= dvr.dvr_name %> (<%= dvr.location_name %>)
+          </option>
+          <% }); %>
+        </select>
       </div>
 
       <!-- Camera Name -->
@@ -37,6 +58,7 @@ include('./partials/navbar.ejs', {activePage: 'cameras'}) %>
           type="text"
           id="camera_name"
           name="camera_name"
+          value="<%= formValues.camera_name %>"
           required
           class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
@@ -54,6 +76,7 @@ include('./partials/navbar.ejs', {activePage: 'cameras'}) %>
           type="text"
           id="rtsp_url"
           name="rtsp_url"
+          value="<%= formValues.rtsp_url %>"
           required
           class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
         />

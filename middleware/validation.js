@@ -30,7 +30,7 @@ const cameraSchema = [
     .trim()
     .custom((value) => value.startsWith("rtsp://"))
     .withMessage("Invalid RTSP URL format (must start with rtsp://)"),
-  body("dvr_id").optional().isInt().withMessage("Invalid DVR ID"),
+  body("dvr_id").optional({ checkFalsy: true }).isInt().withMessage("Invalid DVR ID"),
 ];
 
 const loginSchema = [

@@ -25,6 +25,7 @@
     "express": "^5.2.1",
     "express-rate-limit": "^8.5.2",
     "express-validator": "^7.3.2",
+    "flowbite": "^4.0.2",
     "helmet": "^8.2.0",
     "jsonwebtoken": "^9.0.3",
     "morgan": "^1.11.0",
@@ -33,11 +34,10 @@
     "pdfkit-table": "^0.2.11",
     "serve-favicon": "^2.5.1",
     "uuid": "^14.0.1",
-    "winston": "^3.19.0",
-    "flowbite": "^4.0.2"
+    "winston": "^3.19.0"
   },
   "devDependencies": {
-    "nodemon": "^3.1.14",
+    "nodemon": "^3.1.11",
     "prettier": "^3.8.1",
     "prettier-plugin-ejs": "^1.0.3",
     "tailwindcss": "^4"
