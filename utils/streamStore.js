@@ -63,6 +63,13 @@ function hashRtspUrl(rtspUrl) {
   return crypto.createHash("md5").update(rtspUrl).digest("hex");
 }
 
+function redactStreamUrls(message) {
+  return message.replace(/\b(?:rtsps?|rtmp|tcp):\/\/[^\s'"]+/gi, (url) => {
+    const scheme = url.slice(0, url.indexOf("://"));
+    return `${scheme}://[redacted]`;
+  });
+}
+
 function waitForFile(filePath, timeoutMs = 10000) {
   return new Promise((resolve) => {
     const startTime = Date.now();
@@ -162,6 +169,9 @@ async function startHlsStream(rtspUrl, cameraId, dvrId) {
   }
 
   const ffmpeg = spawn("ffmpeg", [
+    "-hide_banner",
+    "-loglevel",
+    "error",
     "-rtsp_transport",
     "tcp",
     "-probesize",
@@ -176,7 +186,7 @@ async function startHlsStream(rtspUrl, cameraId, dvrId) {
     rtspUrl,
     "-c:v",
     "copy",
-    "-vsync",
+    "-fps_mode",
     "passthrough",
     "-f",
     "hls",
@@ -193,13 +203,41 @@ async function startHlsStream(rtspUrl, cameraId, dvrId) {
     playlistPath,
   ]);
 
+  let stderrBuffer = "";
+  ffmpeg.stderr.on("data", (chunk) => {
+    stderrBuffer += chunk.toString();
+    const lines = stderrBuffer.split(/\r?\n/);
+    stderrBuffer = lines.pop() || "";
+
+    for (const line of lines) {
+      if (line.trim()) {
+        logger.error(
+          `[FFmpeg camera ${cameraId || "Unknown"}] ${redactStreamUrls(line)}`
+        );
+      }
+    }
+  });
+
   ffmpeg.on("error", (err) => {
-    logger.error(`[FFmpeg Error]: ${err.message}`);
+    logger.error(
+      `[FFmpeg camera ${cameraId || "Unknown"}] Failed to start: ${err.message}`
+    );
   });
 
   ffmpeg.on("close", (code) => {
-    logger.info(`FFmpeg stream for ${rtspUrl} exited with code ${code}`);
-    activeStreams.delete(streamId);
+    if (stderrBuffer.trim()) {
+      logger.error(
+        `[FFmpeg camera ${cameraId || "Unknown"}] ${redactStreamUrls(stderrBuffer.trim())}`
+      );
+    }
+    logger.info(
+      `FFmpeg stream for camera ${cameraId || "Unknown"} (DVR ${dvrId || "Unknown"}) exited with code ${code}`
+    );
+    const activeStream = activeStreams.get(streamId);
+    if (activeStream && activeStream.ffmpeg === ffmpeg) {
+      clearTimeout(activeStream.timeout);
+      activeStreams.delete(streamId);
+    }
     try {
       if (fs.existsSync(outputPath)) {
         fs.rmSync(outputPath, { recursive: true, force: true });

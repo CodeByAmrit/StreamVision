@@ -141,7 +141,7 @@
                 .then((res) => {
                   if (res.ok) {
                     // Step 3: Initialize HLS.js ONLY when file is ready
-                    initializePlayer(video, `${source}?t=${Date.now()}`);
+                    initializePlayer(video, `${source}?t=${Date.now()}`, cameraId);
                   } else if (retries < MAX_RETRIES) {
                     retries++;
                     setTimeout(checkManifest, RETRY_INTERVAL);
@@ -163,7 +163,7 @@
           });
       }
 
-      function initializePlayer(video, source) {
+      function initializePlayer(video, source, cameraId) {
         if (Hls.isSupported()) {
           const hls = new Hls({
             manifestLoadingTimeOut: 15000,
@@ -187,8 +187,9 @@
           hls.on(Hls.Events.ERROR, (event, data) => {
             if (data.fatal) {
               hls.destroy();
-              // Back to polling if it died
-              tryLoadHlsStream(video, source.split("/")[3]); // Extract ID or just restart
+              const instanceIndex = hlsInstances.indexOf(hls);
+              if (instanceIndex !== -1) hlsInstances.splice(instanceIndex, 1);
+              tryLoadHlsStream(video, cameraId);
             }
           });
         } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
